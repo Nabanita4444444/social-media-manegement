@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseFlow — Smart Social Media Scheduler & Analytics</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PF</div>
+        <div>
+          <div class="brand-name">PulseFlow</div>
+          <div class="brand-sub" id="workspace-name">Growth Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="composer">Composer & Smart AI</button>
+        <button class="nav-item" data-view="calendar">Calendar & Queue</button>
+        <button class="nav-item" data-view="analytics">Analytics</button>
+        <button class="nav-item" data-view="accounts">Connected Accounts</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-full" id="btn-run-due">Run Due Jobs</button>
+        <div class="tz-note" id="tz-display">Timezone: Local</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p class="subtitle" id="page-subtitle">Cross-channel schedule health and engagement performance</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="btn-quick-compose">+ New Post</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- OVERVIEW VIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Engagement Trend</h2>
+              <span class="badge">Recent Posts</span>
+            </div>
+            <div id="overview-chart" class="chart-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Smart Best Times to Post</h2>
+              <span class="badge badge-accent">AI Ranked</span>
+            </div>
+            <div id="overview-best-times" class="stack-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Upcoming Scheduled Queue</h2>
+            <button class="btn btn-ghost" data-jump="calendar">View Calendar &rarr;</button>
+          </div>
+          <div id="overview-upcoming" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- COMPOSER VIEW -->
+      <section id="view-composer" class="view">
+        <div class="two-col composer-layout">
+          <div class="card">
+            <div class="card-header">
+              <h2>Create & Schedule Post</h2>
+              <span id="char-counter" class="badge">0 chars</span>
+            </div>
+
+            <form id="composer-form" class="form-stack">
+              <label class="field">
+                <span>Post Title (internal label)</span>
+                <input type="text" id="post-title" placeholder="e.g., Product Launch Announcement" />
+              </label>
+
+              <label class="field">
+                <span>Select Target Accounts</span>
+                <div id="composer-accounts" class="chip-grid"></div>
+              </label>
+
+              <label class="field">
+                <span>Post Content</span>
+                <textarea id="post-content" rows="6" placeholder="Write your post copy here..."></textarea>
+              </label>
+
+              <div class="form-row">
+                <label class="field">
+                  <span>Hashtags (space or comma separated)</span>
+                  <input type="text" id="post-hashtags" placeholder="#SocialMedia #Growth" />
+                </label>
+                <label class="field">
+                  <span>Media URL (optional)</span>
+                  <input type="text" id="post-media-url" placeholder="https://example.com/banner.png" />
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label class="field">
+                  <span>Schedule Date & Time (Local)</span>
+                  <input type="datetime-local" id="post-schedule-at" />
+                </label>
+                <label class="field">
+                  <span>Optimization Tone</span>
+                  <select id="optimize-tone">
+                    <option value="engaging">Engaging</option>
+                    <option value="professional">Professional</option>
+                    <option value="concise">Concise (X-friendly)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn-secondary" id="btn-smart-optimize">Smart Optimize</button>
+                <button type="button" class="btn btn-secondary" id="btn-save-draft">Save Draft</button>
+                <button type="submit" class="btn btn-primary">Schedule Post</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <h2>Smart Content Assistant</h2>
+                <span class="badge badge-accent" id="opt-score-badge">Score: --</span>
+              </div>
+              <div id="optimizer-output" class="muted-box">
+                Click <strong>Smart Optimize</strong> to score readability, get hashtag ideas, and generate rewritten variations.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Recommended Time Slots</h2>
+                <span class="badge">1-Click Apply</span>
+              </div>
+              <div id="composer-best-times" class="stack-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR & QUEUE VIEW -->
+      <section id="view-calendar" class="view">
+        <div class="card">
+          <div class="card-header">
+            <div class="cal-controls">
+              <button class="btn btn-ghost" id="cal-prev">&larr;</button>
+              <h2 id="cal-month-label">Month</h2>
+              <button class="btn btn-ghost" id="cal-next">&rarr;</button>
+            </div>
+            <div class="filter-pills" id="queue-filters">
+              <button class="pill active" data-status="">All</button>
+              <button class="pill" data-status="Scheduled">Scheduled</button>
+              <button class="pill" data-status="Draft">Draft</button>
+              <button class="pill" data-status="Published">Published</button>
+              <button class="pill" data-status="Failed">Failed</button>
+            </div>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Posts Queue</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Post</th>
+                  <th>Platforms</th>
+                  <th>Scheduled / Published</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="posts-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS VIEW -->
+      <section id="view-analytics" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h2>Performance Overview</h2>
+            <div class="action-bar">
+              <select id="analytics-platform-filter">
+                <option value="">All Platforms</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="x">X (Twitter)</option>
+                <option value="instagram">Instagram</option>
+                <option value="youtube">YouTube</option>
+              </select>
+              <button class="btn btn-secondary" id="btn-sync-analytics">Sync Metrics</button>
+              <a class="btn btn-primary" href="/api/analytics/export" id="btn-export-csv">Export CSV</a>
+            </div>
+          </div>
+          <div class="kpi-grid" id="analytics-kpis"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Platform Breakdown</h2>
+            </div>
+            <div id="platform-breakdown" class="stack-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Impressions Timeline</h2>
+            </div>
+            <div id="analytics-chart" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Top Performing Posts</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Post</th>
+                  <th>Platform</th>
+                  <th>Impressions</th>
+                  <th>Likes</th>
+                  <th>Comments</th>
+                  <th>Shares</th>
+                  <th>Clicks</th>
+                  <th>Eng. Rate</th>
+                </tr>
+              </thead>
+              <tbody id="top-posts-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACCOUNTS VIEW -->
+      <section id="view-accounts" class="view">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Connected Social Accounts</h2>
+            </div>
+            <div id="accounts-list" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Connect New Account</h2>
+              <span class="badge">OAuth Sandbox</span>
+            </div>
+            <form id="connect-account-form" class="form-stack">
+              <label class="field">
+                <span>Platform</span>
+                <select id="acc-platform">
+                  <option value="linkedin">LinkedIn</option>
+                  <option value="x">X (Twitter)</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="youtube">YouTube Community</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Handle</span>
+                <input type="text" id="acc-handle" placeholder="@brandhandle" required />
+              </label>
+              <label class="field">
+                <span>Display Name</span>
+                <input type="text" id="acc-display-name" placeholder="Brand Official" />
+              </label>
+              <label class="field">
+                <span>Followers Count</span>
+                <input type="number" id="acc-followers" value="5000" min="0" />
+              </label>
+              <button type="submit" class="btn btn-primary">Connect Account</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
