@@ -28,4 +28,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    print("started")
     main()
+    print("stopped")
